@@ -112,7 +112,7 @@ Compiles from local source roots via the manifest. No deploy step required.
 
 Preconditions:
 - `DRIFTC` is set
-- Local MariaDB instance running at `127.0.0.1:34114` with fixture schema loaded (`just db-load-schema mdb114-a`)
+- Local MariaDB instance running at `127.0.0.1:34114` (`just db-up mdb114-a` loads the fixture schema at container init)
 
 #### `just stress` — protocol contamination stress
 
@@ -236,13 +236,9 @@ Notes:
 
 ### Layout (generated, not checked in)
 
-- `tmp_db_instances/<instance>/runtime/data`
-- `tmp_db_instances/<instance>/runtime/log`
-- `tmp_db_instances/<instance>/runtime/tmp`
-- `tmp_db_instances/<instance>/runtime/run.env`
+- `tmp_db_instances/<instance>/runtime/run.env` (includes `CONFIG_DIGEST`)
 - `tmp_db_instances/<instance>/config/compose.yaml`
 - `tmp_db_instances/<instance>/config/conf.d/my.cnf`
-- `tmp_db_instances/<instance>/config/init/`
 
 ### Naming and auto-port scheme
 
@@ -263,8 +259,8 @@ Notes:
 - `just db-load-schema mdb114-a`
 - `just db-down mdb114-a`
 - `just db-rm mdb114-a`
-- Override host port and image:
-- `just db-create mdb114-b 34080 mariadb:11.4`
+- Override host port and image (default image is MariaDB 11.4.10 pinned by digest, see `DEFAULT_IMAGE` in `tools/db_instance.sh`):
+- `just db-create mdb114-b 34080 mariadb@sha256:<digest>`
 
 Recommended first-run sequence on a new machine:
 
@@ -272,12 +268,15 @@ Recommended first-run sequence on a new machine:
 2. `docker compose version`
 3. `docker ps`
 4. `mariadb --version`
-5. `just db-up mdb114-a`
-6. `just db-load-schema mdb114-a`
+5. `just db-up mdb114-a` (waits until healthy; the fixture schema is loaded at container init)
 
 ### Notes
 
-- Data and config both live under `tmp_db_instances/<instance>/` (`runtime/` and `config/`).
+- The instances are test fixtures, not durable servers. The datadir (`/var/lib/mysql`, 2 GiB) and server tmpdir (`/tmp`, 512 MiB) are tmpfs, and the server runs with `--innodb-flush-log-at-trx-commit=2 --sync-binlog=0 --innodb-doublewrite=0`, so gate timings measure the client and server, not the host disk's fsync latency. No test depends on data surviving a server or container restart.
+- A stopped or restarted container comes back empty; the image re-initializes it and loads `tests/fixtures/appdb_schema.sql` (mounted into `docker-entrypoint-initdb.d`). `just db-load-schema` still reloads the schema into a running instance.
+- Config is fingerprinted: `create` records a digest over the rendered `run.env`, `my.cnf` and `compose.yaml`, and the container carries it as label `org.drift-foundation.config-digest` (plus `org.drift-foundation.project=drift-mariadb-client`). `up` refuses an instance whose generated files differ from what the current `tools/db_instance.sh` renders, or a same-named container with a different or missing digest, and prints the remedy (`just db-rm <i> && just db-create <i> && just db-up <i>`). Nothing is recreated automatically. `just db-ps` shows the expected, declared and container digests.
+- `up`, `down` and `rm` refuse a container that is not ours (no project label and not created from this instance's `compose.yaml`).
+- Config lives under `tmp_db_instances/<instance>/` (`runtime/` and `config/`); no database data is written to the host disk.
 - You can run multiple instances concurrently by using distinct instance names.
 - `tmp_db_instances/` must stay git-ignored.
 

@@ -296,7 +296,8 @@ build-app APP="mariadb-failpoint-proxy":
 
 # --- Local MariaDB dev instances ---
 
-db-create INSTANCE HOST_PORT="" IMAGE="mariadb:11.4":
+# IMAGE defaults to the digest-pinned MariaDB 11.4.10 in tools/db_instance.sh.
+db-create INSTANCE HOST_PORT="" IMAGE="":
 	tools/db_instance.sh create "{{INSTANCE}}" "{{HOST_PORT}}" "{{IMAGE}}"
 
 db-up INSTANCE:
