@@ -1,5 +1,5 @@
-// Path B probes for the keepalive-VT-not-scheduled bug (per toolchain reply
-// at ~/src/drift-lang/work/keepalive-vt-not-scheduled/reply-mariadb-keepalive-vt-not-scheduled.md).
+// Path B probes for the keepalive-VT-not-scheduled bug (toolchain-suggested
+// probes; the bug does not reproduce on abi18 / drift 0.33.49+).
 //
 // Three scenarios in one binary:
 //   A) Baseline: lift the local-spike pattern (proven to work) directly here.

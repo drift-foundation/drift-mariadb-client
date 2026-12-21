@@ -1,11 +1,10 @@
 // Spike: minimal ManagedConnection prototype — prove the borrow + RAII story.
-// Throwaway code. Findings → work/managed-connection-spike/findings.md.
+// Throwaway code.
 //
 // Toolchain requirement: Drift >= 0.31.81.
 // Earlier versions fail with E-AUTO-9370445a ("replace expects &mut T as the
 // first argument") because mem.replace did not accept a &mut T from a named
 // binding (parameter / local / MutexGuard::get_mut() return). Fixed in 0.31.81.
-// See work/managed-connection-spike/findings.md for the case matrix.
 
 module mariadb.rpc.tests.spike.managed_connection_spike;
 

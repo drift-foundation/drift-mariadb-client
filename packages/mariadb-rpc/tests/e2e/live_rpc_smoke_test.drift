@@ -284,7 +284,6 @@ fn scenario_invalid_proc_name(logger: &log.Logger) nothrow -> Int {
 }
 
 // Regression: BINARY/VARBINARY columns must decode without UTF-8 error.
-// See work/mariadb-rpc-binary-column-utf8.md
 fn scenario_binary_column(logger: &log.Logger) nothrow -> Int {
 	match _build_cfg() {
 		core.Result::Err(_) => { val _ = logger.error("rpc-config-build-failed", {"scenario": "binary-column", "step": "build-config"}); return 1500; },

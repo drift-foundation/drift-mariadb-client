@@ -3,7 +3,7 @@
 Current state:
 
 - Wire-proto cleanup items `#1`, `#9`, `#11`, `#13`, `#14`, `#17`, and `#19` are complete; see [history.md](/home/sl/src/drift-mariadb-client/history.md) entries on 2026-02-23 and 2026-02-24.
-- RPC Phase 2 contract/design work is complete; the final contract is captured in [work/rpc-api-finalize/plan.md](/home/sl/src/drift-mariadb-client/work/rpc-api-finalize/plan.md), with implementation/tests/docs in repo.
+- RPC Phase 2 contract/design work is complete; the final contract is implemented, tested, and documented in `docs/effective-mariadb-rpc.md`.
 
 ## Wire protocol remaining
 - None currently tracked here.
