@@ -1,0 +1,7 @@
+mariadb.source:AGENTS.md
+mariadb.source:AGENTS-MAILBOX-PROTO.md
+mariadb.source:work/finding-baton-onboarding-hold/FINDING.md
+mariadb.source:work/finding-baton-onboarding-hold/PLAN.md
+mariadb.source:work/finding-baton-onboarding-hold/review-2026-08-12T17-51-38Z.md
+baton.source:work/finding-protocol-10-umbrella/POST-CUTOVER-AUDIT.md
+baton.source:work/finding-protocol-10-umbrella/RELEASE-FREEZE-AUDIT.md
