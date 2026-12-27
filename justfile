@@ -188,7 +188,7 @@ stress: deploy
 	: "${DRIFT_TOOLCHAIN_ROOT:?DRIFT_TOOLCHAIN_ROOT must be set for certification}"
 	RUNNER="${DRIFT_TOOLCHAIN_ROOT}/lib/tools/drift_test_run.py"
 	[[ -f "$RUNNER" ]] || { echo "error: shared executor not found at $RUNNER (need toolchain >= 0.33.17)" >&2; exit 1; }
-	WORK="$(mktemp -d /tmp/drift-stress.XXXXXX)"
+	WORK="$(mktemp -d -t drift-stress-XXXXXX)"
 	trap 'rm -rf "$WORK"' EXIT
 	python3 tools/emit_test_plan.py stress --out "$WORK/plan.json"
 	python3 "$RUNNER" --plan "$WORK/plan.json" --work-dir "$WORK" --heartbeat {{HEARTBEAT_SECS}}
@@ -211,7 +211,7 @@ perf *ARGS: deploy
 	RUNNER="${DRIFT_TOOLCHAIN_ROOT}/lib/tools/drift_test_run.py"
 	FLK="${DRIFT_TOOLCHAIN_ROOT}/bin/flocker"
 	[[ -f "$RUNNER" && -x "$FLK" ]] || { echo "error: executor/flocker not found under $DRIFT_TOOLCHAIN_ROOT (need toolchain >= 0.33.17)" >&2; exit 1; }
-	WORK="$(mktemp -d /tmp/drift-perf.XXXXXX)"
+	WORK="$(mktemp -d -t drift-perf-XXXXXX)"
 	HB_PID=""
 	cleanup() { [[ -n "$HB_PID" ]] && kill "$HB_PID" 2>/dev/null; rm -rf "$WORK"; }
 	trap cleanup EXIT
@@ -232,7 +232,7 @@ perf-record-baseline: deploy
 	RUNNER="${DRIFT_TOOLCHAIN_ROOT}/lib/tools/drift_test_run.py"
 	FLK="${DRIFT_TOOLCHAIN_ROOT}/bin/flocker"
 	[[ -f "$RUNNER" && -x "$FLK" ]] || { echo "error: executor/flocker not found under $DRIFT_TOOLCHAIN_ROOT (need toolchain >= 0.33.17)" >&2; exit 1; }
-	WORK="$(mktemp -d /tmp/drift-perf.XXXXXX)"
+	WORK="$(mktemp -d -t drift-perf-XXXXXX)"
 	HB_PID=""
 	cleanup() { [[ -n "$HB_PID" ]] && kill "$HB_PID" 2>/dev/null; rm -rf "$WORK"; }
 	trap cleanup EXIT
@@ -257,7 +257,7 @@ check-one FILE:
 	: "${DRIFT_TOOLCHAIN_ROOT:?set DRIFT_TOOLCHAIN_ROOT to a toolchain >= 0.33.17}"
 	RUNNER="${DRIFT_TOOLCHAIN_ROOT}/lib/tools/drift_test_run.py"
 	[[ -f "$RUNNER" ]] || { echo "error: shared executor not found at $RUNNER (need toolchain >= 0.33.17)" >&2; exit 1; }
-	WORK="$(mktemp -d /tmp/drift-mdb-one.XXXXXX)"
+	WORK="$(mktemp -d -t drift-mdb-one-XXXXXX)"
 	trap 'rm -rf "$WORK"' EXIT
 	python3 tools/emit_test_plan.py one --file "{{FILE}}" --out "$WORK/plan.json"
 	python3 "$RUNNER" --plan "$WORK/plan.json" --work-dir "$WORK"
@@ -270,7 +270,7 @@ compile-check FILE:
 	: "${DRIFT_TOOLCHAIN_ROOT:?set DRIFT_TOOLCHAIN_ROOT to a toolchain >= 0.33.17}"
 	RUNNER="${DRIFT_TOOLCHAIN_ROOT}/lib/tools/drift_test_run.py"
 	[[ -f "$RUNNER" ]] || { echo "error: shared executor not found at $RUNNER (need toolchain >= 0.33.17)" >&2; exit 1; }
-	WORK="$(mktemp -d /tmp/drift-mdb-compile.XXXXXX)"
+	WORK="$(mktemp -d -t drift-mdb-compile-XXXXXX)"
 	trap 'rm -rf "$WORK"' EXIT
 	python3 tools/emit_test_plan.py compile --file "{{FILE}}" --out "$WORK/plan.json"
 	python3 "$RUNNER" --plan "$WORK/plan.json" --work-dir "$WORK"
@@ -287,7 +287,7 @@ build-app APP="mariadb-failpoint-proxy":
 	[[ -f "$RUNNER" ]] || { echo "error: shared executor not found at $RUNNER (need toolchain >= 0.33.17)" >&2; exit 1; }
 	DEST="build/local-app"
 	mkdir -p "$DEST"
-	WORK="$(mktemp -d /tmp/drift-mdb-app.XXXXXX)"
+	WORK="$(mktemp -d -t drift-mdb-app-XXXXXX)"
 	trap 'rm -rf "$WORK"' EXIT
 	python3 tools/emit_test_plan.py app --app "{{APP}}" --out "$WORK/plan.json"
 	python3 "$RUNNER" --plan "$WORK/plan.json" --work-dir "$WORK"

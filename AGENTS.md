@@ -116,11 +116,38 @@ Review findings are tracked as dedicated subfolders under `work/`, one per findi
 	        └── PROGRESS.md
 	```
 	- Every child is a complete finding with its own `FINDING.md`, `PLAN.md`, and `PROGRESS.md`.
-	- The parent `PROGRESS.md` lists each child and its status; the child `FINDING.md` names its parent and discovery context.
+	- The parent `PROGRESS.md` lists each child; the child `FINDING.md` names its parent and discovery context.
 	- Do not use dotted top-level names or numeric prefixes for hierarchy/order; priorities change and the directory tree is the authority.
 	- Keep nesting to at most two child levels. If a deeper child appears, or a child becomes independently scheduled or may outlive its parent, promote it to `work/finding-<child-slug>/` and update all live references; do not leave an alias/stub behind.
 	- A parent cannot be deleted while it contains an open child finding. Close every child first or promote the open children before parent cleanup.
-- Each review pass of a finding is journaled in that finding's root as `review-YYYY-MM-DDTHH-MM-SSZ.md`, using UTC (for example, `review-2026-08-03T14-00-33Z.md`). Reviews are append-only history: never edit or delete an earlier review file; the newest file is the review to answer. The implementer records its response/outcome and the current awaiting-review, changes-requested, or signed-off state in `PROGRESS.md`, leaving the review file itself untouched. Child findings use the same convention in their own root.
-- This project's Baton identities are `mariadb.reviewer` for the reviewer and `mariadb.implementer` for the implementer. Resolve role-only instructions to those identities; do not substitute a participant from another domain.
-- `PROGRESS.md` has a single writer: the implementer. The reviewer never updates it — reviewer input goes exclusively into `review-*.md` files and other evidence/repro material. One owner per channel keeps the status trail unambiguous: `PROGRESS.md` is always the implementer's claim of where things stand; `review-*.md` is always the reviewer's.
+- Each review pass of a finding is journaled in that finding's root as `review-YYYY-MM-DDTHH-MM-SSZ.md`, using UTC (for example, `review-2026-08-03T14-00-33Z.md`). Reviews are append-only history: never edit or delete an earlier review file; the newest file is the review to answer. The implementer records its response and outcome in `PROGRESS.md`, leaving the review file itself untouched; the current state (awaiting review, changes requested, signed off) is recorded on the finding's Baton Job. Child findings use the same convention in their own root.
+- Each finding being worked on is a Baton Job whose objective names its folder. Status and handoffs between implementer and reviewer live on that Job, as phase notes on a host Run or phase results on a managed Run; the evidence stays in the finding folder. See "Working with Baton" below.
+- `PROGRESS.md` has a single writer: the implementer. The reviewer never updates it — reviewer input goes exclusively into `review-*.md` files and other evidence/repro material. One owner per channel keeps the record unambiguous: `PROGRESS.md` is always the implementer's account of what was done and why; `review-*.md` is always the reviewer's. Neither is the live status, which is on the Job.
 - Finding folders are **ephemeral**: they are deleted after the branch merges to main and the resolution is closed. No permanent or residual reference may point at them — not from code comments, source, tests, runners, or tools. Anything a finding produces that must outlive the branch (regression tests, doc updates, refactor-trigger entries) lands in the tree proper before the folder is closed, phrased so it stands alone without the folder.
+
+## Working with Baton
+
+This project coordinates work through Baton v12. Host agents and the owner follow the working conventions in Baton's guide `docs/EFFECTIVE-BATON.md` (shipped in each release's top-level `docs/`, beside `INSTALL.md`). Baton workers follow only the instructions delivered with their Run.
+
+The team name is `mariadb`; its live instance is always `~/baton-instances/mariadb/instance/instance.json`, operated with `~/baton-instances/mariadb/instance/distro/baton-v12-stack`. Every command answers `--help`.
+
+Project rules:
+
+- Git owner: only the project owner commits, branches, tags and pushes the protected repository. Agents prepare diffs and scripts.
+- Rulings: a decision for one Run is a thread ruling; owner decisions that span Jobs are appended, dated, to `work/RULINGS.md`.
+- No untracked work: every change has a Job before it starts. For host work, open a host Run on that Job first (`job open-host-run`), post a phase note at each step, and finish it when done. Small jobs and short migrations may be host Runs; larger work goes to the worker pool, which first needs a review worker, a tier map and a worker image with the Drift toolchain (`pool check` says whether it is ready).
+- Labels: every open Job carries exactly one horizon label: the upcoming release (by `mariadb-rpc` version, such as `0.8.4`), the release after it, or `later`. Add `hot` for a big bug.
+- Tests: run `just check-one <test file>` while iterating, and `just test`, `just stress` and `just perf` before handoff, one gate at a time. Report collected and executed counts.
+- Shared machine: cap all work at 4 CPUs in total: `DRIFT_TEST_JOBS=4 taskset -c 0-3 just <gate>`.
+- Scratch: keep work files under `work/scratch/` (ignored by Git), never in `~` or `/tmp`. The gates honour `TMPDIR`: `mkdir -p work/scratch/tmp && export TMPDIR="$PWD/work/scratch/tmp"`. Nothing a Job, script or image build needs may live outside this repository or Baton.
+- Mail and changes: the copilot keeps the `status --for-us --until-change` wait running for the whole session, answers mail on the Job it arrived on, and waits again. Finish (which archives) a mail Job once nothing is left to do on it.
+- Other teams: mail `drift` about suspected compiler defects, with the file and line, the exact diagnostic and a small repro, instead of rewriting code around them; mail `baton` about Baton itself.
+
+### Release order
+
+1. Bump the versions in `drift/manifest.json` and update the docs. Docs listed as package assets are part of the source content id, so finish them before the reseal.
+2. Run `just reseal`, then the gates. Leave `DRIFT_PKG_ROOT` and `DRIFT_APP_PKG_ROOT` unset for the gates: `just stress` and `just perf` deploy first, and must deploy to the local `build/`.
+3. The owner commits, using a commit script the agent prepares.
+4. Deploy all three artifacts to staged from that commit: the packages to `~/opt/drift/staged/libs`, the failpoint proxy to `~/opt/drift/staged/apps`. Published versions are immutable: never deploy the same version twice.
+5. Run `drift verify-package` on each package and `drift verify-app` on the proxy, and check that the provenance names the commit.
+6. The owner tags the commit named in the provenance, using a tag script the agent prepares. Then mail `drift` the versions, commit and artifact hashes.

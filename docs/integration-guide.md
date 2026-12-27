@@ -30,9 +30,10 @@ protocol instrumentation).
 
 ## Consumer prerequisites
 
-- Current Drift toolchain — **driftc 0.34.1+ / ABI 22** for
-  `mariadb-wire-proto` 0.6.2+ / `mariadb-rpc` 0.8.2+ (the source tree is
-  aligned to the 0.34.1 surface: strict `std.json.parse()` replaces the
+- Current Drift toolchain — **driftc 0.40.0+ / ABI 23** for
+  `mariadb-wire-proto` 0.6.4+ / `mariadb-rpc` 0.8.4+ (these versions are
+  built with 0.40.0 and needed no source or API change for it; the 0.34.1
+  surface still applies: strict `std.json.parse()` replaces the
   removed `parse_strict()`, and machine consumers of tool versions use
   `--version --json`; the 0.33.91 borrow rules still apply — a parameter
   declared `&T`/`&mut T` supplies the borrow, so source-written argument
