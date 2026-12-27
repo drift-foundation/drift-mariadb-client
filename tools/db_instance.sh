@@ -12,6 +12,10 @@ COMPOSE_CMD=()
 # data surviving a server/container restart: a fresh container re-initializes
 # itself and loads the fixture schema via docker-entrypoint-initdb.d.
 #
+# The container has a memory limit so a test database cannot exhaust the shared
+# host. tmpfs pages count toward it, so it must stay above the tmpfs caps
+# (2 GiB + 512 MiB) plus the server's own memory. No extra swap is allowed.
+#
 # Image pinned by digest (MariaDB 11.4.10), shared with drift-workflows.
 DEFAULT_IMAGE="mariadb@sha256:2f45480c9cac0545cd723ad0006d6ac28e173eeb6120b83ab31efc1a043dd325"
 PROJECT_LABEL="org.drift-foundation.project"
@@ -198,6 +202,8 @@ services:
     tmpfs:
       - /var/lib/mysql:size=2g
       - /tmp:size=512m
+    mem_limit: 4g
+    memswap_limit: 4g
     volumes:
       - ${config_dir}/conf.d:/etc/mysql/conf.d:ro
       - ${SCHEMA_FILE}:/docker-entrypoint-initdb.d/10-appdb_schema.sql:ro

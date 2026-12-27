@@ -25,6 +25,11 @@ WIRE_VERSION := `python3 -c "import json; m=json.load(open('drift/manifest.json'
 # budget helper auto-detects full physical cores. Set it only to TRIM a
 # RAM-constrained box (or mark a lane serial in the plan).
 #
+# Shared job cap: flocker keeps its slot locks under FLOCKER_DIR, and every team on
+# this host must use the same directory or the host-wide cap splits into private
+# pools. Without this export it follows TMPDIR, which points into the repository.
+export FLOCKER_DIR := env("FLOCKER_DIR", "/tmp/keepers/flocker")
+
 # Heartbeat cadence (seconds) for the executor's `--heartbeat` watchdog feed (and
 # the perf gate's monitor, which must span its harness measurement step too).
 HEARTBEAT_SECS := "30"
